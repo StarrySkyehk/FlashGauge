@@ -262,10 +262,10 @@ enum POSIXFileIO {
     }
 
     static func fileSystemType(at url: URL) -> String {
-        if var stat = queryStatFS(at: url) {
-            let rawName = withUnsafePointer(to: &stat.f_fstypename) { ptr -> String in
-                let capacity = MemoryLayout.size(ofValue: stat.f_fstypename)
-                return ptr.withMemoryRebound(to: CChar.self, capacity: capacity) { cstr in
+        if let stat = queryStatFS(at: url) {
+            let capacity = MemoryLayout.size(ofValue: stat.f_fstypename)
+            let rawName = withUnsafePointer(to: stat.f_fstypename) { ptr -> String in
+                ptr.withMemoryRebound(to: CChar.self, capacity: capacity) { cstr in
                     String(cString: cstr)
                 }
             }
