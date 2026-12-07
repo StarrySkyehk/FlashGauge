@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-keep class com.starryskyehk.flashgauge.model.** { *; }
+-keepclassmembers class com.starryskyehk.flashgauge.model.** { *; }

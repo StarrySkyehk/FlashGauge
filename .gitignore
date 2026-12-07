@@ -5,3 +5,13 @@ DerivedData/
 *.ipa
 xcuserdata/
 .swiftpm/
+
+# Android
+android/.gradle/
+android/local.properties
+android/**/build/
+android/.idea/
+*.apk
+*.aab
+*.jks
+*.keystore
