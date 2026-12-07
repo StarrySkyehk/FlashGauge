@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://starryskyehk.github.io/FlashGauge/sitemap.xml

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlashGauge — iOS 专业硬盘测速与存储介质诊断工具 | iOS Storage &amp; SSD Benchmark (IPA)</title>
+  <meta name="description" content="FlashGauge 是一款开源原生 SwiftUI iOS 硬盘测速软件（支持 iOS 16+ IPA 侧载）。启用 F_NOCACHE 绕过缓存，提供顺序读写、随机 4K IOPS、多次统计中位数、USB-C/Lightning 外接 SSD 诊断、2-100GB SLC 缓存拐点标记与 TLC/QLC 颗粒推断。" />
+  <meta name="keywords" content="iOS 硬盘测速, iPhone 测速软件, iOS SSD benchmark, FlashGauge, iPhone 外接固态硬盘测速, ProRes 4K60 外录测速, SLC 缓存耗尽测试, TLC QLC 颗粒检测, F_NOCACHE iOS, AltStore IPA, TrollStore IPA, Diskio 替代" />
+  <link rel="canonical" href="https://starryskyehk.github.io/FlashGauge/" />
+  <link rel="icon" type="image/png" href="https://starryskyehk.github.io/FlashGauge/assets/app-icon.png" />
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FlashGauge" />
+  <meta property="og:title" content="FlashGauge — iOS 专业硬盘测速与存储介质诊断工具 (IPA)" />
+  <meta property="og:description" content="原生 F_NOCACHE 直通 I/O · 顺序/随机 4K 多次中位数统计 · SLC 缓存耗尽拐点标记 · TLC vs QLC 颗粒推断 · USB-C/Lightning 外接 SSD 诊断。" />
+  <meta property="og:url" content="https://starryskyehk.github.io/FlashGauge/" />
+  <meta property="og:image" content="https://starryskyehk.github.io/FlashGauge/og-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FlashGauge — iOS Storage Benchmark &amp; NAND Diagnostics (IPA)" />
+  <meta name="twitter:description" content="Native SwiftUI iOS storage benchmark with F_NOCACHE direct I/O, SLC cache exhaustion marker, TLC/QLC inference, and USB-C external SSD diagnostics." />
+  <meta name="twitter:image" content="https://starryskyehk.github.io/FlashGauge/og-preview.png" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FlashGauge",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "iOS 16.0+",
+    "softwareVersion": "1.0.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://starryskyehk.github.io/FlashGauge/",
+    "downloadUrl": "https://github.com/StarrySkyehk/FlashGauge/releases/download/v1.0.0/FlashGauge.ipa",
+    "screenshot": "https://starryskyehk.github.io/FlashGauge/assets/preview-showcase.png",
+    "description": "Native SwiftUI iOS storage benchmark and NAND diagnostics app featuring F_NOCACHE direct I/O, sequential & random 4K IOPS, multi-round median/CV% statistics, USB-C/Lightning external SSD diagnostics, 2-100GB SLC cache exhaustion detection, and TLC vs QLC inference.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "StarrySkyehk",
+      "url": "https://github.com/StarrySkyehk"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #090e17;
+      --card: #121a2a;
+      --card-elevated: #182338;
+      --border: #243450;
+      --cyan: #00d4ff;
+      --emerald: #00e5a0;
+      --amber: #ffb020;
+      --text: #f4f7fc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at 80% 0%, rgba(0,212,255,0.14), transparent 45%),
+                  radial-gradient(circle at 10% 35%, rgba(0,229,160,0.09), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(9, 14, 23, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--text); }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .lang-btn {
+      background: var(--card-elevated); color: var(--cyan);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Hero */
+    .hero { padding: 64px 0 42px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(0,212,255,0.12); border: 1px solid rgba(0,212,255,0.32);
+      color: var(--cyan); font-size: 13px; font-weight: 700; margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 50px);
+      font-weight: 800; line-height: 1.18; letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      max-width: 760px; margin: 0 auto 28px;
+      color: var(--muted); font-size: 17px;
+    }
+    .cta-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+      margin-bottom: 18px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 700; font-size: 15px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary { background: linear-gradient(90deg, var(--cyan), var(--emerald)); color: #06101b; }
+    .btn-secondary { background: var(--card-elevated); color: var(--text); border: 1px solid var(--border); }
+    .btn-altstore { background: rgba(0,229,160,0.14); color: var(--emerald); border: 1px solid rgba(0,229,160,0.4); }
+    .meta-strip {
+      font-size: 13px; color: var(--muted); margin-bottom: 36px;
+      font-variant-numeric: tabular-nums;
+    }
+    .showcase {
+      width: 100%; max-width: 1040px; border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 28px 70px rgba(0,0,0,0.55);
+    }
+
+    /* Sections */
+    section { padding: 54px 0; }
+    .sec-title { font-size: 28px; font-weight: 800; margin-bottom: 10px; text-align: center; }
+    .sec-sub { color: var(--muted); text-align: center; max-width: 680px; margin: 0 auto 32px; font-size: 15px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 8px; color: var(--text); }
+    .card p { font-size: 14px; color: var(--muted); }
+    .card .tag {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
+      background: rgba(0,212,255,0.12); color: var(--cyan);
+    }
+    .card .tag.green { background: rgba(0,229,160,0.12); color: var(--emerald); }
+    .card .tag.amber { background: rgba(255,176,32,0.12); color: var(--amber); }
+
+    /* Install & FAQ */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .step-num { font-size: 12px; font-weight: 800; color: var(--emerald); margin-bottom: 6px; }
+    code {
+      background: #0b1322; border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 6px; font-size: 13px; color: var(--cyan);
+      word-break: break-all;
+    }
+    .faq-list { max-width: 840px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details.card { cursor: pointer; }
+    details summary { font-weight: 700; font-size: 15px; list-style: none; }
+    details p { margin-top: 10px; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0;
+      text-align: center; font-size: 13px; color: var(--muted);
+    }
+    @media (max-width: 720px) {
+      .nav-links a.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="assets/app-icon.png" alt="FlashGauge Logo" />
+        <span>FlashGauge</span>
+      </a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#features" data-zh="核心功能" data-en="Features">核心功能</a>
+        <a class="hide-sm" href="#install" data-zh="安装 IPA" data-en="Install IPA">安装 IPA</a>
+        <a class="hide-sm" href="#faq" data-zh="常见问题" data-en="FAQ">常见问题</a>
+        <a href="https://github.com/StarrySkyehk/FlashGauge" target="_blank" rel="noopener">GitHub</a>
+        <button class="lang-btn" id="langToggle" type="button">EN / 中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill" data-zh="v1.0.0 正式发布 · 原生 SwiftUI · MIT 开源" data-en="v1.0.0 Released · Native SwiftUI · MIT Open Source">
+        v1.0.0 正式发布 · 原生 SwiftUI · MIT 开源
+      </div>
+      <h1 data-zh="iOS 专业硬盘测速与<span>存储介质洞察</span>" data-en="Pro iOS Storage Benchmark &amp; <span>NAND Insights</span>">
+        iOS 专业硬盘测速与<span>存储介质洞察</span>
+      </h1>
+      <p class="lead" data-zh="告别单次跑分虚高与结果波动。FlashGauge 基于 Darwin POSIX F_NOCACHE 直通 I/O 引擎，精准测试 iPhone/iPad 内置 NVMe 与 USB-C / Lightning 外接 SSD 的真实顺序、随机 4K IOPS、SLC 缓存耗尽拐点与 TLC/QLC 颗粒特征。" data-en="Say goodbye to page-cache inflation and noisy results. Built on Darwin POSIX F_NOCACHE direct I/O, FlashGauge benchmarks internal NVMe and USB-C/Lightning external SSDs with multi-round medians, SLC cache exhaustion markers, and TLC vs QLC inference.">
+        告别单次跑分虚高与结果波动。FlashGauge 基于 Darwin POSIX F_NOCACHE 直通 I/O 引擎，精准测试 iPhone/iPad 内置 NVMe 与 USB-C / Lightning 外接 SSD 的真实顺序、随机 4K IOPS、SLC 缓存耗尽拐点与 TLC/QLC 颗粒特征。
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/StarrySkyehk/FlashGauge/releases/download/v1.0.0/FlashGauge.ipa" data-zh="⬇ 下载 FlashGauge.ipa (v1.0.0)" data-en="⬇ Download FlashGauge.ipa (v1.0.0)">
+          ⬇ 下载 FlashGauge.ipa (v1.0.0)
+        </a>
+        <a class="btn btn-altstore" href="altstore://source?url=https://starryskyehk.github.io/FlashGauge/altstore-source.json" data-zh="＋ 一键添加到 AltStore" data-en="＋ Add to AltStore">
+          ＋ 一键添加到 AltStore
+        </a>
+        <a class="btn btn-altstore" href="sidestore://source?url=https://starryskyehk.github.io/FlashGauge/altstore-source.json" data-zh="＋ 添加到 SideStore" data-en="＋ Add to SideStore">
+          ＋ 添加到 SideStore
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/StarrySkyehk/FlashGauge" target="_blank" rel="noopener" data-zh="查看 GitHub 源码" data-en="View Source on GitHub">
+          查看 GitHub 源码
+        </a>
+      </div>
+
+      <div class="meta-strip" data-zh="支持 iOS 16.0+ (iPhone / iPad) · 无签名 arm64 IPA (1.3 MB) · SHA-256: e67fee4f...85a65" data-en="Requires iOS 16.0+ (iPhone / iPad) · Unsigned arm64 IPA (1.3 MB) · SHA-256: e67fee4f...85a65">
+        支持 iOS 16.0+ (iPhone / iPad) · 无签名 arm64 IPA (1.3 MB) · SHA-256: e67fee4f...85a65
+      </div>
+
+      <img class="showcase" src="assets/preview-showcase.png" alt="FlashGauge iOS Storage Benchmark &amp; SLC NAND Diagnostics Preview" width="1280" height="720" />
+    </section>
+
+    <section id="features">
+      <h2 class="sec-title" data-zh="为什么选择 FlashGauge？" data-en="Why FlashGauge?">为什么选择 FlashGauge？</h2>
+      <p class="sec-sub" data-zh="不仅覆盖 Diskio 等传统测速全部基础能力，更补齐多次统计与 6 项深度硬件洞察。" data-en="Every essential benchmark plus multi-run statistics and 6 deep storage diagnostics.">
+        不仅覆盖 Diskio 等传统测速全部基础能力，更补齐多次统计与 6 项深度硬件洞察。
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag">DIRECT I/O</span>
+          <h3 data-zh="F_NOCACHE 绕过缓存 + 多次中位数" data-en="F_NOCACHE Direct I/O &amp; Multi-Run Stats">F_NOCACHE 绕过缓存 + 多次中位数</h3>
+          <p data-zh="强制启用 F_NOCACHE + F_RDAHEAD=0 与不可压缩高熵页盐；默认 3/6 轮复测输出中位数、Min/Max、IQR 与变异系数 CV% 稳定性评级。" data-en="Bypasses OS page cache with F_NOCACHE and incompressible page salts. Repeats 3/6+ passes to report Median, Min/Max, IQR, and CV% stability rating.">
+            强制启用 F_NOCACHE + F_RDAHEAD=0 与不可压缩高熵页盐；默认 3/6 轮复测输出中位数、Min/Max、IQR 与变异系数 CV% 稳定性评级。
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="tag amber">SLC CLIFF</span>
+          <h3 data-zh="SLC 缓存耗尽点与缓外真实速度" data-en="SLC Cache Exhaustion &amp; Post-Cache Speed">SLC 缓存耗尽点与缓外真实速度</h3>
+          <p data-zh="支持 2–100 GB 持续写入，通过滑动中位数 + 分段变点检测精确标记缓存耗尽点（GB）与缓外直写平台，拒绝“伪高速”误导。" data-en="Sustained 2–100 GB writes with O(n) step change-point detection pinpoints exact SLC exhaustion GB and true post-cache direct write speed.">
+            支持 2–100 GB 持续写入，通过滑动中位数 + 分段变点检测精确标记缓存耗尽点（GB）与缓外直写平台，拒绝“伪高速”误导。
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="tag green">NAND AWARENESS</span>
+          <h3 data-zh="TLC vs QLC 颗粒推断 &amp; ProRes 评估" data-en="TLC vs QLC Inference &amp; ProRes Readiness">TLC vs QLC 颗粒推断 &amp; ProRes 评估</h3>
+          <p data-zh="结合缓外速度、跌落幅度与 4K 响应推断 TLC/QLC 特征、置信度与空间预留建议，并直接判定 ProRes 4K30/60/120 外录可行性。" data-en="Multi-factor inference of TLC vs QLC characteristics, lifespan free-space advice, and Apple ProRes 4K30/60/120 external recording readiness.">
+            结合缓外速度、跌落幅度与 4K 响应推断 TLC/QLC 特征、置信度与空间预留建议，并直接判定 ProRes 4K30/60/120 外录可行性。
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="tag">USB-C / LIGHTNING</span>
+          <h3 data-zh="外接存储连接质量与线缆瓶颈诊断" data-en="External USB Connection &amp; Cable Diagnostics">外接存储连接质量与线缆瓶颈诊断</h3>
+          <p data-zh="结合宿主 iPhone/iPad USB 规格与 80×1MB 突发微卡顿检测，快速揪出“纯充电线降速到 USB 2.0”、供电不足与 FAT32 4GB 限制。" data-en="Cross-checks host USB port capability against 80x1MB burst jitter to catch USB 2.0 charge-only cables, power stutters, and FAT32 4GB limits.">
+            结合宿主 iPhone/iPad USB 规格与 80×1MB 突发微卡顿检测，快速揪出“纯充电线降速到 USB 2.0”、供电不足与 FAT32 4GB 限制。
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="tag amber">OCCUPANCY</span>
+          <h3 data-zh="满盘衰减阶梯模拟" data-en="Full-Disk Occupancy Slowdown Simulation">满盘衰减阶梯模拟</h3>
+          <p data-zh="安全写入占位数据模拟 70%–93% 高空间占用率对顺序与 4K 的衰减拐点，强制保留安全余量并自动清理。" data-en="Simulates 70%–93% disk occupancy with high-entropy ballast files to reveal slowdown knees while enforcing safety reserves and auto-cleanup.">
+            安全写入占位数据模拟 70%–93% 高空间占用率对顺序与 4K 的衰减拐点，强制保留安全余量并自动清理。
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="tag green">SCENARIOS &amp; PROFILES</span>
+          <h3 data-zh="5 大真实场景测试 &amp; 长图战报" data-en="Real-World Scenarios &amp; Shareable Reports">5 大真实场景测试 &amp; 长图战报</h3>
+          <p data-zh="一键测试 ProRes 4K60 掉帧、RAW 连拍、游戏加载、300 小文件与同盘复制；支持多盘历史档案对比与 PNG/JSON/CSV/Markdown 导出。" data-en="One-tap ProRes 4K60, RAW burst, game asset load, small-file metadata, and copy tests, plus drive profiles and PNG/JSON/CSV exports.">
+            一键测试 ProRes 4K60 掉帧、RAW 连拍、游戏加载、300 小文件与同盘复制；支持多盘历史档案对比与 PNG/JSON/CSV/Markdown 导出。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 class="sec-title" data-zh="快速安装 IPA 到 iPhone / iPad" data-en="Install FlashGauge IPA on iOS">快速安装 IPA 到 iPhone / iPad</h2>
+      <p class="sec-sub" data-zh="FlashGauge 在 GitHub Actions macOS Runner 自动编译打包，提供以下任意一种免费安装方式：" data-en="Built automatically on GitHub Actions macOS runners. Choose your preferred sideloading method:">
+        FlashGauge 在 GitHub Actions macOS Runner 自动编译打包，提供以下任意一种免费安装方式：
+      </p>
+      <div class="steps">
+        <div class="card">
+          <div class="step-num">METHOD 01 · ALTSTORE / SIDESTORE</div>
+          <h3 data-zh="软件源一键订阅安装" data-en="One-Tap Source Subscription">软件源一键订阅安装</h3>
+          <p data-zh="点击上方「添加到 AltStore / SideStore」按钮，或手动添加源地址：<code>https://starryskyehk.github.io/FlashGauge/altstore-source.json</code>" data-en="Tap the Add to AltStore / SideStore buttons above, or paste source URL: <code>https://starryskyehk.github.io/FlashGauge/altstore-source.json</code>">
+            点击上方「添加到 AltStore / SideStore」按钮，或手动添加源地址：<code>https://starryskyehk.github.io/FlashGauge/altstore-source.json</code>
+          </p>
+        </div>
+        <div class="card">
+          <div class="step-num">METHOD 02 · SIDELOADLY</div>
+          <h3 data-zh="电脑端免越狱签名安装" data-en="Sideloadly (Windows / macOS)">电脑端免越狱签名安装</h3>
+          <p data-zh="从 GitHub Releases 下载 <code>FlashGauge.ipa</code>，拖入 Sideloadly 后使用免费个人 Apple ID 签名即可安装。" data-en="Download <code>FlashGauge.ipa</code> from GitHub Releases and sideload via Sideloadly using any free Apple ID.">
+            从 GitHub Releases 下载 <code>FlashGauge.ipa</code>，拖入 Sideloadly 后使用免费个人 Apple ID 签名即可安装。
+          </p>
+        </div>
+        <div class="card">
+          <div class="step-num">METHOD 03 · TROLLSTORE</div>
+          <h3 data-zh="TrollStore 永久免签直装" data-en="TrollStore Permasign">TrollStore 永久免签直装</h3>
+          <p data-zh="支持 TrollStore 的设备可直接导入无签名 <code>FlashGauge.ipa</code> 永久安装，无需 7 天续签。" data-en="On TrollStore-compatible devices, share <code>FlashGauge.ipa</code> directly to TrollStore for permanent installation.">
+            支持 TrollStore 的设备可直接导入无签名 <code>FlashGauge.ipa</code> 永久安装，无需 7 天续签。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2 class="sec-title" data-zh="高频检索与使用问题 FAQ" data-en="Frequently Asked Questions">高频检索与使用问题 FAQ</h2>
+      <div class="faq-list">
+        <details class="card" open>
+          <summary data-zh="1. 为什么 FlashGauge 的测速结果比某些同类 App 更稳定、甚至略低？" data-en="1. Why are FlashGauge results more consistent than other apps?">
+            1. 为什么 FlashGauge 的测速结果比某些同类 App 更稳定、甚至略低？
+          </summary>
+          <p data-zh="许多普通 App 未启用 F_NOCACHE 或使用全零可压缩数据，导致测出的是内存页缓存速度或控制器压缩虚高分。FlashGauge 强制绕过系统缓存并使用不可压缩高熵随机页盐，同时采用 3/6 轮中位数统计，测出的是闪存真实物理吞吐。" data-en="FlashGauge enforces F_NOCACHE, F_RDAHEAD=0, and incompressible high-entropy data with multi-round medians, eliminating OS RAM cache inflation.">
+            许多普通 App 未启用 F_NOCACHE 或使用全零可压缩数据，导致测出的是内存页缓存速度或控制器压缩虚高分。FlashGauge 强制绕过系统缓存并使用不可压缩高熵随机页盐，同时采用 3/6 轮中位数统计，测出的是闪存真实物理吞吐。
+          </p>
+        </details>
+        <details class="card">
+          <summary data-zh="2. 如何测试 USB-C / Lightning 外接 U 盘、SD 卡或移动固态硬盘？" data-en="2. How do I benchmark external USB-C or Lightning SSDs and SD cards?">
+            2. 如何测试 USB-C / Lightning 外接 U 盘、SD 卡或移动固态硬盘？
+          </summary>
+          <p data-zh="将外置存储接入 iPhone / iPad 后，在 FlashGauge 顶部目标栏点击「外接盘」，在系统「浏览」侧边栏选中该外置卷根目录即可授权测试（内置严格清理机制，测试完自动删除临时文件）。" data-en="Connect your external drive, tap the External Drive button in the top target bar, and pick the root folder of your external volume in the iOS Files picker.">
+            将外置存储接入 iPhone / iPad 后，在 FlashGauge 顶部目标栏点击「外接盘」，在系统「浏览」侧边栏选中该外置卷根目录即可授权测试（内置严格清理机制，测试完自动删除临时文件）。
+          </p>
+        </details>
+        <details class="card">
+          <summary data-zh="3. 为什么我的 10Gbps 外置 SSD 在 iPhone 上只跑出 ~38 MB/s？" data-en="3. Why does my 10Gbps SSD only reach ~38 MB/s on iPhone?">
+            3. 为什么我的 10Gbps 外置 SSD 在 iPhone 上只跑出 ~38 MB/s？
+          </summary>
+          <p data-zh="请进入「外设诊断」标签页运行连接质量诊断：非 Pro 机型（如 iPhone 15/16 标准版或 Lightning 机型）硬件接口上限为 USB 2.0 (480 Mbps)；若您使用的是 iPhone 15/16/17 Pro 或带 USB 3/Thunderbolt 的 iPad 仍跑出 ~38 MB/s，则说明使用了仅含 USB 2.0 芯线的纯充电线。" data-en="Run Connection Diagnostics: non-Pro iPhones are hardware-limited to USB 2.0 (480 Mbps). On Pro iPhones or USB-3 iPads, ~38 MB/s indicates a charge-only USB 2.0 cable.">
+            请进入「外设诊断」标签页运行连接质量诊断：非 Pro 机型（如 iPhone 15/16 标准版或 Lightning 机型）硬件接口上限为 USB 2.0 (480 Mbps)；若您使用的是 iPhone 15/16/17 Pro 或带 USB 3/Thunderbolt 的 iPad 仍跑出 ~38 MB/s，则说明使用了仅含 USB 2.0 芯线的纯充电线。
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      FlashGauge · MIT License · <a href="https://github.com/StarrySkyehk/FlashGauge">GitHub</a> · <a href="https://github.com/StarrySkyehk/FlashGauge/releases">Releases</a> · <a href="https://github.com/StarrySkyehk/FlashGauge/discussions">Discussions</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("langToggle");
+      var isEn = (navigator.language || "").toLowerCase().startsWith("en");
+      function applyLang() {
+        var nodes = document.querySelectorAll("[data-zh][data-en]");
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].innerHTML = isEn ? nodes[i].getAttribute("data-en") : nodes[i].getAttribute("data-zh");
+        }
+        document.documentElement.lang = isEn ? "en" : "zh-CN";
+      }
+      applyLang();
+      btn.addEventListener("click", function () {
+        isEn = !isEn;
+        applyLang();
+      });
+    })();
+  </script>
+</body>
+</html>

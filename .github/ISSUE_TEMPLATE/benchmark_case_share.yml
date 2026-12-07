@@ -1,0 +1,33 @@
+name: 真机实测与存储档案分享 / Real-Device Benchmark Showcase
+description: 分享你的 iPhone/iPad 内置闪存或外接 SSD 实测数据（SLC 拐点、TLC/QLC 推断、ProRes 4K60 外录表现）
+title: "[实测档案]: "
+labels: ["benchmark-showcase"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎分享你的 **FlashGauge** 实测报告！社区实测数据将帮助更多用户判断外置 SSD、读卡器、线缆及不同容量 iPhone 版本的真实颗粒与缓外表现。
+  - type: input
+    id: hardware
+    attributes:
+      label: 设备与存储介质型号 / Device & Drive Model
+      placeholder: 例如：iPhone 15 Pro + Samsung T7 Shield 2TB (exFAT, 10Gbps C-C 线)
+    validations:
+      required: true
+  - type: input
+    id: seq_and_4k
+    attributes:
+      label: 顺序读写 & 随机 4K 成绩 (中位数) / Seq & 4K Median
+      placeholder: 例如：顺序读 965 MB/s | 顺序写 890 MB/s | 4K读 18,400 IOPS | CV 2.1%
+    validations:
+      required: true
+  - type: input
+    id: slc_and_nand
+    attributes:
+      label: SLC 缓存耗尽点与缓外真实速度 / SLC Cliff & Post-Cache Speed
+      placeholder: 例如：约 16.5 GB 处耗尽，缓外直写 410 MB/s（主流 TLC，支持 ProRes 4K60）
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明或报告截图 / Notes & Screenshot
+      placeholder: 可粘贴导出的 Markdown 报告或拖入 PNG 长图战报...
