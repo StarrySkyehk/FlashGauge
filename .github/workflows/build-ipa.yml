@@ -1,0 +1,119 @@
+name: Build & Test iOS IPA
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipa:
+    name: Test & Build Unsigned IPA (macOS)
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect Xcode & SDK environment
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -E "iphoneos|iphonesimulator" || true
+
+      - name: Install XcodeGen & generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          test -d FlashGauge.xcodeproj
+
+      - name: Run Unit & Integration Tests on iOS Simulator
+        run: |
+          mkdir -p build
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          for runtime, devs in sorted(data.get("devices", {}).items(), reverse=True):
+              if "iOS" in runtime:
+                  for d in devs:
+                      if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                          print(d["udid"])
+                          sys.exit(0)
+          sys.exit(1)
+          ')
+          echo "Using Simulator UDID: $SIM_ID"
+          xcodebuild test \
+            -project FlashGauge.xcodeproj \
+            -scheme FlashGauge \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -resultBundlePath build/TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Unsigned Release iOS App
+        run: |
+          xcodebuild build \
+            -project FlashGauge.xcodeproj \
+            -scheme FlashGauge \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package & Verify FlashGauge.ipa
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/FlashGauge.app"
+          test -d "$APP_PATH"
+          rm -rf build/Payload build/FlashGauge.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/FlashGauge.app
+          rm -rf build/Payload/FlashGauge.app/_CodeSignature
+
+          echo "--- Binary architecture ---"
+          file build/Payload/FlashGauge.app/FlashGauge
+          echo "--- Bundle contents check ---"
+          ls -la build/Payload/FlashGauge.app/
+          test -f build/Payload/FlashGauge.app/Info.plist
+          test -f build/Payload/FlashGauge.app/Assets.car
+          test -f build/Payload/FlashGauge.app/PrivacyInfo.xcprivacy
+
+          (cd build && zip -qry FlashGauge.ipa Payload)
+          echo "--- IPA archive summary ---"
+          unzip -l build/FlashGauge.ipa | head -n 45
+          ls -lh build/FlashGauge.ipa
+          shasum -a 256 build/FlashGauge.ipa
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlashGauge-iOS-IPA
+          path: build/FlashGauge.ipa
+          retention-days: 90
+
+      - name: Upload Test Result Bundle on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlashGauge-TestResults
+          path: build/TestResults.xcresult
+          retention-days: 14
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" build/FlashGauge.ipa \
+            --title "FlashGauge ${GITHUB_REF_NAME}" \
+            --generate-notes
