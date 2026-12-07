@@ -1,58 +1,106 @@
-# FlashGauge — iOS 专业存储测速与介质深度诊断工具
+<div align="center">
+  <img src="docs/assets/app-icon.png" alt="FlashGauge Logo" width="96" height="96" />
+  <h1>FlashGauge</h1>
+  <p><strong>iOS 专业硬盘测速与存储介质深度诊断工具 · Native iOS Storage Benchmark &amp; NAND Diagnostics</strong></p>
+  <p>
+    <a href="https://github.com/StarrySkyehk/FlashGauge/releases/latest">
+      <img src="https://img.shields.io/github/v/release/StarrySkyehk/FlashGauge?style=flat-square&color=00D4FF&label=Release" alt="Release" />
+    </a>
+    <a href="https://github.com/StarrySkyehk/FlashGauge/releases">
+      <img src="https://img.shields.io/github/downloads/StarrySkyehk/FlashGauge/total?style=flat-square&color=00E5A0&label=Downloads" alt="Downloads" />
+    </a>
+    <a href="https://github.com/StarrySkyehk/FlashGauge/actions/workflows/build-ipa.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/StarrySkyehk/FlashGauge/build-ipa.yml?branch=main&style=flat-square&label=macOS%20CI" alt="CI Status" />
+    </a>
+    <img src="https://img.shields.io/badge/iOS-16.0%2B-blue?style=flat-square" alt="iOS 16.0+" />
+    <a href="LICENSE">
+      <img src="https://img.shields.io/github/license/StarrySkyehk/FlashGauge?style=flat-square&color=informational" alt="License" />
+    </a>
+  </p>
+  <p>
+    <a href="https://starryskyehk.github.io/FlashGauge/"><strong>🌐 访问官网 / Website</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/StarrySkyehk/FlashGauge/releases/download/v1.0.0/FlashGauge.ipa"><strong>📦 下载 FlashGauge.ipa</strong></a>
+    &nbsp;·&nbsp;
+    <a href="altstore://source?url=https://starryskyehk.github.io/FlashGauge/altstore-source.json"><strong>📲 一键添加到 AltStore</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/StarrySkyehk/FlashGauge/discussions"><strong>💬 社区讨论</strong></a>
+  </p>
+</div>
 
-FlashGauge 是一款基于原生 **Swift / SwiftUI / Darwin POSIX I/O** 构建的 iOS 存储基准测试与闪存介质洞察应用（最低支持 **iOS 16.0**，零第三方依赖），可通过 **GitHub Actions macOS Runner** 自动测试、编译并打包生成可侧载安装的 `FlashGauge.ipa`。
+<p align="center">
+  <img src="docs/assets/preview-showcase.png" alt="FlashGauge iOS 存储测速与 SLC/颗粒诊断界面预览" width="100%" />
+</p>
 
----
-
-## 核心功能矩阵
-
-### 1. 基础专业测速（抗波动、绕过系统缓存）
-- **底层直通 I/O 引擎 (`POSIXFileIO`)**：默认启用 `F_NOCACHE` 与 `F_RDAHEAD=0` 绕过 iOS 页面缓存，配合 4096 字节对齐的高熵伪随机数据与页级唯一盐值（防止 APFS / SSD 压缩或去重作弊），支持 `fsync` 与 `F_FULLFSYNC` 强落盘屏障。
-- **顺序读写测试**：支持自定义测试文件大小（16 MB – 16 GB）和块大小（4 KB – 16 MB），支持大文件自动分片以兼容 FAT32。
-- **随机 4K 读写测试**：同时输出 **IOPS 与 MB/s 双单位**，并统计平均/P50/P95/P99 延迟（µs/ms），支持单队列 Q1 与高并发队列深度（Q4 / Q8 / Q16 / Q32）对比。
-- **多次重复测试与稳定性统计**：默认 3 次或 6 次（支持 1–12 次及预热轮次、轮间冷却），输出 **中位数、最小值、最大值、均值、四分位距 IQR、变异系数 CV% 与稳定性评级**，结合系统热状态诊断波动原因。
-- **外接存储支持**：通过 `UIDocumentPickerViewController` + iOS 安全作用域书签，直接测试通过 **USB-C / Lightning** 连接的 U 盘、SD 卡及外置固态硬盘（自动识别 APFS / exFAT / FAT32 / 只读 NTFS）。
-- **测试参数完全可配置**：工作负载（综合 / 仅顺序 / 仅 4K / 混合读写 70/30）、读写方向（先写后读 / 仅写 / 仅读）、文件大小、块大小、队列深度、采样时长、重复次数、预热、冷却、缓存策略全可调。
-- **结果导出与分享**：支持渲染高清 **PNG 仪表长图战报**，以及导出 **JSON**、**CSV** 和一键复制 **Markdown** 报告。
-
-### 2. 差异化深度诊断能力
-1. **SLC 缓存耗尽点精确标记 & 缓外真实速度报告**：支持 **2–100 GB** 持续写入（支持全分配模式与空间受限时的滚动窗口模式，含过热保护），基于滑动中位数滤波 + O(n) 分段阶跃变点检测精确定位缓存耗尽点（GB）、缓内峰值速度、缓外真实直写速度与跌落幅度，并检测二段折叠降速及热节流干扰。
-2. **存储颗粒类型推断（TLC vs QLC）与“颗粒意识”报告**：结合缓外直写绝对速率、跌落比例、二次折叠与随机 4K 响应等多维指标给出颗粒分类、置信度、证据链拆解、TBW 寿命与空间预留建议，以及 **Apple ProRes 4K30 / 4K60 / 4K120** 外录可用性评估。
-3. **存储占用比例对性能的影响（“满盘衰减”模拟）**：从当前实际占用率出发，以安全可控的方式写入高熵占位数据模拟高占满度（默认强制保留安全余量并支持退出/重开自动清理），绘制速度随空间占用率变化的衰减曲线与性能拐点。
-4. **外接存储“连接质量诊断”**：结合宿主 iPhone / iPad 的实际 USB 口规格（如 Lightning USB 2.0、iPhone 非 Pro 版 USB-C 2.0、Pro 版 USB 3.2 Gen 2 10Gbps、iPad Thunderbolt），执行峰值带宽探测 + 80 次突发微卡顿（Jitter / P99）检测 + 文件系统审计，精准定位“劣质纯充电线降速”与“供电不足卡顿”。
-5. **真实场景模拟测试集（一键运行 / 单项重测）**：
-   - ProRes 4K60 视频连续码流与掉帧秒数监测
-   - RAW 相机多帧连拍落盘效率（fps）
-   - 大型游戏资产包 + 着色器冷加载耗时预估（换算 2 GB 关卡耗时）
-   - 相册 / 微信多级目录 300 个小文件高频读写元数据吞吐
-   - 同卷大文件复制速率及 10 GB / 50 GB 传输时间预估
-6. **设备性能档案与历史追踪**：按内部存储 / 各外置盘自动建立独立档案，追踪随时间与空间占用率变化的性能趋势曲线，支持任意两条记录并排对比及常见存储梯队基准对照。
-
----
-
-## 工程结构
-
-```text
-FlashGauge/
-├── project.yml                         # XcodeGen 工程描述文件
-├── .github/workflows/build-ipa.yml     # GitHub Actions macOS 测试与无签名 IPA 构建流水线
-├── FlashGauge/
-│   ├── App/                            # 应用入口、全局状态与 5-Tab 导航
-│   ├── Models/                         # 测试配置、统计结果、SLC/颗粒/诊断/场景/档案模型
-│   ├── Engine/                         # POSIXFileIO、统计计算、基准/压力/SLC/颗粒/满盘/诊断/场景引擎
-│   ├── Services/                       # 设备信息、外接存储书签管理、历史持久化、报告导出
-│   ├── Views/                          # 暗黑精密仪表盘 SwiftUI + Charts 界面
-│   └── Resources/                      # Info.plist、PrivacyInfo.xcprivacy、AppIcon
-└── FlashGaugeTests/                    # XCTest 单元测试与真实沙盒 I/O 集成测试
-```
+> **FlashGauge** 是一款基于原生 **Swift / SwiftUI / Darwin POSIX I/O** 构建的开源 iOS 存储测速与闪存诊断应用（支持 iPhone & iPad，iOS 16.0+）。全链路启用 `F_NOCACHE` 与 `F_RDAHEAD=0` 绕过系统页缓存，配合高熵不可压缩页盐与 3/6+ 轮中位数统计，真实还原内置 NVMe 与外接 USB-C / Lightning 存储设备的读写性能、SLC 缓存耗尽拐点及 TLC/QLC 颗粒特征。
 
 ---
 
-## GitHub Actions 编译与侧载安装指南
+## 适用场景与检索痛点对照表
 
-1. **自动编译 IPA**：每次推送或发起 PR 时，GitHub Actions 的 `macos-15` Runner 会自动运行 `xcodegen generate`、在 iOS Simulator 上执行全部 `FlashGaugeTests`，随后构建 Release `iphoneos` 产物并打包为 `FlashGauge.ipa`。
-2. **下载 IPA**：打开仓库的 **Actions** 页面 → 选择最新的成功运行记录 → 在 **Artifacts** 区域下载 `FlashGauge-iOS-IPA`（内含 `FlashGauge.ipa`）；或推送 `v*` 标签自动发布 GitHub Release。
-3. **安装到 iPhone / iPad**：
-   - **AltStore / SideStore / Sideloadly**（免越狱，使用个人免费 Apple ID 签名后安装）。
-   - **TrollStore**（支持永久免签直接安装未签名 IPA）。
-   - **自建企业/个人开发者证书重签**。
+| 你的需求 / 常见问题 | FlashGauge 解决方案 | 关键技术与输出指标 |
+| :--- | :--- | :--- |
+| **iPhone / iPad 内置硬盘测速、对比 Diskio 波动大** | 多次重复测速 + 统计学汇总 | 默认 **3 / 6 轮**（可配 1–12 轮 + 预热 + 冷却），输出**中位数、Min/Max、IQR、CV% 稳定性评级** |
+| **iPhone 15/16/17 Pro 外接 SSD 拍 ProRes 4K60 掉帧？** | 持续写入压力 + 颗粒意识 + ProRes 评估 | 2–100 GB 持续写入，精确标记 **SLC 缓存耗尽点**与**缓外真实直写速度**，直判 4K30/4K60/4K120 |
+| **想知道手机或移动固态硬盘是 TLC 还是 QLC？** | 颗粒意识推断引擎 (`NANDTypeInferencer`) | 结合缓外直写速率、跌落比例、二段折叠与 4K 响应输出 **TLC/QLC 推断、置信度与证据链** |
+| **10Gbps 移动硬盘插 iPhone 只有 ~38 MB/s？** | 外接存储连接质量诊断 | 结合宿主 USB 口规格与 80×1MB 突发微卡顿（P99），揪出**纯充电线降速到 USB 2.0** 与供电抖动 |
+| **手机空间快满了，想知道满盘会不会变卡？** | 满盘衰减阶梯模拟 | 写入安全可控高熵占位数据至 70%–93%，绘制**速度 vs 占用率衰减曲线与拐点**，结束自动清理 |
+| **相册、RAW 连拍、大型游戏加载、大文件拷贝体验** | 真实场景模拟测试集 | 一键测试 5 大真实场景（2GB 关卡加载耗时、300 小文件元数据、10GB/50GB 拷贝时间预估） |
+
+---
+
+## 快速安装 IPA 到 iOS 设备
+
+1. **AltStore / SideStore（推荐，支持软件源自动更新）**
+   - 点击上方 **[一键添加到 AltStore](altstore://source?url=https://starryskyehk.github.io/FlashGauge/altstore-source.json)**，或在 AltStore / SideStore 中手动添加源地址：
+     ```text
+     https://starryskyehk.github.io/FlashGauge/altstore-source.json
+     ```
+2. **Sideloadly（Windows / macOS 免越狱签名安装）**
+   - 前往 [Releases](https://github.com/StarrySkyehk/FlashGauge/releases/latest) 下载 `FlashGauge.ipa`，拖入 Sideloadly 并使用免费个人 Apple ID 签名安装。
+3. **TrollStore（永久免签直装）**
+   - 在支持 TrollStore 的 iOS 设备上直接导入无签名 `FlashGauge.ipa` 即可永久使用。
+4. **本地源码构建（macOS + XcodeGen）**
+   ```bash
+   brew install xcodegen
+   xcodegen generate
+   open FlashGauge.xcodeproj
+   ```
+
+---
+
+## 核心功能一览
+
+- **底层直通 I/O 引擎 (`POSIXFileIO`)**：`F_NOCACHE` + `F_RDAHEAD=0` 绕过页缓存；4096 字节对齐高熵随机数据与页级盐值防压缩/防去重；支持 `fsync` 与 `F_FULLFSYNC` 强落盘。
+- **全参数可配置基准测速**：顺序读写（16 MB–16 GB 文件、4 KB–16 MB 块大小）、随机 4K（IOPS + MB/s + P50/P95/P99 延迟、Q1 vs Q4/Q8/Q16/Q32）、混合读写 70/30。
+- **外接存储支持**：通过系统文件选择器挂载 USB-C / Lightning 的 U 盘、SD 卡与外置 SSD（支持 APFS / exFAT / FAT32 自动分片 / 只读 NTFS 保护）。
+- **深度介质与场景洞察**：2–100 GB SLC 缓存拐点标记、TLC/QLC 颗粒意识报告、满盘衰减模拟、外设连接质量诊断、5 大真实场景测试集。
+- **设备性能档案与战报分享**：按内部存储/外置盘自动建立长期档案与趋势曲线，支持并排对比及导出 **PNG 长图 / JSON / CSV / Markdown**。
+
+---
+
+## 常见问题 FAQ
+
+<details>
+<summary>1. 为什么测试结果有时比其他简单测速软件更低？</summary>
+
+普通测速工具往往未启用 `F_NOCACHE` 或写入全零数据，测出的是系统内存缓存或控制器压缩后的虚高数值。FlashGauge 强制绕过内存缓存并使用高熵不可压缩数据，测出的是闪存与接口的真实物理速度。
+</details>
+
+<details>
+<summary>2. 测试过程写入大量数据安全吗？会残留垃圾文件吗？</summary>
+
+所有测试均在隔离的 `.FlashGaugeTemp` 目录（已标记不备份至 iCloud）中进行，并严格保留安全可用空间余量。无论测试正常完成、手动取消还是意外强退，应用都会在结束及下次启动时自动清理全部临时文件。
+</details>
+
+<details>
+<summary>3. 欢迎提交真机实测数据！</summary>
+
+欢迎在 [Issues — 真机实测档案](https://github.com/StarrySkyehk/FlashGauge/issues/new?template=benchmark_case_share.yml) 或 [Discussions](https://github.com/StarrySkyehk/FlashGauge/discussions) 分享你的 iPhone/iPad + 外置 SSD 实测成绩。
+</details>
+
+---
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。

@@ -1,0 +1,56 @@
+{
+  "name": "FlashGauge Official Source",
+  "identifier": "com.starryskyehk.flashgauge.source",
+  "subtitle": "iOS 专业存储测速与介质深度诊断工具 / iOS Storage Benchmark & NAND Diagnostics",
+  "description": "Official AltStore & SideStore repository for FlashGauge — native SwiftUI iOS storage benchmark with F_NOCACHE direct I/O, SLC cache exhaustion detection, TLC/QLC inference, and external USB-C/Lightning drive diagnostics.",
+  "iconURL": "https://starryskyehk.github.io/FlashGauge/assets/app-icon.png",
+  "headerURL": "https://starryskyehk.github.io/FlashGauge/og-preview.png",
+  "website": "https://starryskyehk.github.io/FlashGauge/",
+  "tintColor": "#00D4FF",
+  "featuredApps": [
+    "com.starryskyehk.flashgauge"
+  ],
+  "apps": [
+    {
+      "name": "FlashGauge",
+      "bundleIdentifier": "com.starryskyehk.flashgauge",
+      "developerName": "StarrySkyehk",
+      "subtitle": "iOS 专业硬盘测速 · SLC 拐点 & 颗粒意识",
+      "localizedDescription": "FlashGauge 是一款基于原生 Darwin POSIX F_NOCACHE 直通 I/O 引擎构建的 iOS 16+ 存储测速与介质诊断应用。\n\n核心特性：\n• 顺序读写与随机 4K（IOPS + MB/s + P50/P95/P99 延迟）\n• 3 次 / 6 次重复测速，输出中位数、极差与 CV% 稳定性评级\n• USB-C / Lightning 外接 U 盘、SD 卡、外置 SSD 测速与连接质量诊断\n• 2–100 GB 持续写入压力测试与 SLC 缓存耗尽拐点精确标记\n• TLC vs QLC 颗粒意识推断与 Apple ProRes 4K30/60/120 外录评估\n• 满盘衰减模拟、5 大真实场景测试集与 PNG/JSON/CSV 报告导出",
+      "iconURL": "https://starryskyehk.github.io/FlashGauge/assets/app-icon.png",
+      "tintColor": "#00D4FF",
+      "category": "utilities",
+      "screenshotURLs": [
+        "https://starryskyehk.github.io/FlashGauge/assets/preview-showcase.png"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-07T13:47:08Z",
+          "localizedDescription": "首个正式版本：完整支持顺序/随机 4K 多次统计、外接 USB-C/Lightning 存储、SLC 缓存耗尽标记、TLC/QLC 颗粒推断、满盘衰减模拟、连接质量诊断、真实场景测试集与历史档案对比。",
+          "downloadURL": "https://github.com/StarrySkyehk/FlashGauge/releases/download/v1.0.0/FlashGauge.ipa",
+          "size": 1347259,
+          "sha256": "e67fee4fb730937611c7f17c71f73e54a6c08f916c5f637b8e2283f003785a65",
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": [
+    {
+      "title": "FlashGauge v1.0.0 正式发布",
+      "identifier": "flashgauge-v1.0.0-release",
+      "caption": "支持 F_NOCACHE 直通测速、SLC 缓存拐点标记、TLC/QLC 颗粒推断与 USB-C 外接 SSD 诊断。",
+      "date": "2026-12-07T13:47:08Z",
+      "tintColor": "#00D4FF",
+      "imageURL": "https://starryskyehk.github.io/FlashGauge/og-preview.png",
+      "appID": "com.starryskyehk.flashgauge",
+      "url": "https://github.com/StarrySkyehk/FlashGauge/releases/tag/v1.0.0",
+      "notify": true
+    }
+  ]
+}

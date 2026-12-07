@@ -1,0 +1,44 @@
+name: Bug 反馈 / Bug Report
+description: 反馈测速异常、外接盘识别或崩溃问题 / Report a bug, crash, or external drive issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量提供设备型号、iOS 版本与存储介质信息，便于快速定位。
+  - type: input
+    id: device
+    attributes:
+      label: 设备型号与 iOS 版本 / Device & iOS Version
+      placeholder: 例如：iPhone 16 Pro Max / iOS 18.2
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: 测试存储目标 / Storage Target
+      options:
+        - 机身内置存储 (Internal NVMe / APFS)
+        - 外接 USB-C SSD (External SSD)
+        - 外接 U 盘 / SD 卡读卡器 (USB Flash / SD Card)
+        - Lightning 外接存储
+    validations:
+      required: true
+  - type: input
+    id: filesystem
+    attributes:
+      label: 文件系统与接口线缆 / File System & Cable
+      placeholder: 例如：exFAT，10Gbps USB-C 数据线
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤 / Steps to Reproduce
+      placeholder: 请描述触发场景、报错提示或异常现象...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FlashGauge 版本 / App Version
+      placeholder: 例如：v1.0.0
