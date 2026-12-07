@@ -252,26 +252,40 @@ enum POSIXFileIO {
         try syncFile(fd: fd, policy: syncOnFinish)
     }
 
+    private static func queryStatFS(at url: URL) -> Darwin.statfs? {
+        let fd = Darwin.open(url.path, O_RDONLY)
+        guard fd >= 0 else { return nil }
+        defer { Darwin.close(fd) }
+        var info = Darwin.statfs()
+        guard Darwin.fstatfs(fd, &info) == 0 else { return nil }
+        return info
+    }
+
     static func fileSystemType(at url: URL) -> String {
-        var stat = statfs()
-        guard Darwin.statfs(url.path, &stat) == 0 else {
-            return "未知"
-        }
-        let rawName = withUnsafePointer(to: &stat.f_fstypename) { ptr -> String in
-            let capacity = MemoryLayout.size(ofValue: stat.f_fstypename)
-            return ptr.withMemoryRebound(to: CChar.self, capacity: capacity) { cstr in
-                String(cString: cstr)
+        if var stat = queryStatFS(at: url) {
+            let rawName = withUnsafePointer(to: &stat.f_fstypename) { ptr -> String in
+                let capacity = MemoryLayout.size(ofValue: stat.f_fstypename)
+                return ptr.withMemoryRebound(to: CChar.self, capacity: capacity) { cstr in
+                    String(cString: cstr)
+                }
+            }
+            let lower = rawName.lowercased()
+            switch lower {
+            case "apfs": return "APFS"
+            case "exfat": return "exFAT"
+            case "msdos": return "FAT32 / MS-DOS"
+            case "ntfs": return "NTFS"
+            case "hfs": return "HFS+"
+            default:
+                if !rawName.isEmpty { return rawName.uppercased() }
             }
         }
-        let lower = rawName.lowercased()
-        switch lower {
-        case "apfs": return "APFS"
-        case "exfat": return "exFAT"
-        case "msdos": return "FAT32 / MS-DOS"
-        case "ntfs": return "NTFS"
-        case "hfs": return "HFS+"
-        default: return rawName.isEmpty ? "未知" : rawName.uppercased()
+        if let vals = try? url.resourceValues(forKeys: [.volumeLocalizedFormatDescriptionKey]),
+           let desc = vals.volumeLocalizedFormatDescription,
+           !desc.isEmpty {
+            return desc
         }
+        return "未知"
     }
 
     static func capacityInfo(at url: URL) -> (totalBytes: Int64, availableBytes: Int64) {
@@ -299,13 +313,19 @@ enum POSIXFileIO {
             }
         }
 
-        var stat = statfs()
-        if Darwin.statfs(url.path, &stat) == 0 {
+        if let stat = queryStatFS(at: url) {
             let bsize = Int64(stat.f_bsize)
             let total = Int64(stat.f_blocks) * bsize
             let avail = Int64(stat.f_bavail) * bsize
             return (max(total, 0), max(avail, 0))
         }
+
+        if let attrs = try? FileManager.default.attributesOfFileSystem(forPath: url.path) {
+            let total = (attrs[.systemSize] as? NSNumber)?.int64Value ?? 0
+            let avail = (attrs[.systemFreeSize] as? NSNumber)?.int64Value ?? 0
+            return (max(total, 0), max(avail, 0))
+        }
+
         return (0, 0)
     }
 
