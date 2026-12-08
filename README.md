@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/app-icon.png" alt="FlashGauge Logo" width="96" height="96" />
   <h1>FlashGauge</h1>
-  <p><strong>iOS 专业硬盘测速与存储介质深度诊断工具 · Native iOS Storage Benchmark &amp; NAND Diagnostics</strong></p>
+  <p><strong>iOS &amp; Android 专业硬盘测速与存储介质深度诊断工具 · Native Storage Benchmark &amp; NAND Diagnostics</strong></p>
   <p>
     <a href="https://github.com/StarrySkyehk/FlashGauge/releases/latest">
       <img src="https://img.shields.io/github/v/release/StarrySkyehk/FlashGauge?style=flat-square&color=00D4FF&label=Release" alt="Release" />
@@ -10,9 +10,13 @@
       <img src="https://img.shields.io/github/downloads/StarrySkyehk/FlashGauge/total?style=flat-square&color=00E5A0&label=Downloads" alt="Downloads" />
     </a>
     <a href="https://github.com/StarrySkyehk/FlashGauge/actions/workflows/build-ipa.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/StarrySkyehk/FlashGauge/build-ipa.yml?branch=main&style=flat-square&label=macOS%20CI" alt="CI Status" />
+      <img src="https://img.shields.io/github/actions/workflow/status/StarrySkyehk/FlashGauge/build-ipa.yml?branch=main&style=flat-square&label=iOS%20CI" alt="iOS CI Status" />
+    </a>
+    <a href="https://github.com/StarrySkyehk/FlashGauge/actions/workflows/build-apk.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/StarrySkyehk/FlashGauge/build-apk.yml?branch=main&style=flat-square&label=Android%20CI" alt="Android CI Status" />
     </a>
     <img src="https://img.shields.io/badge/iOS-16.0%2B-blue?style=flat-square" alt="iOS 16.0+" />
+    <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square" alt="Android 8.0+" />
     <a href="LICENSE">
       <img src="https://img.shields.io/github/license/StarrySkyehk/FlashGauge?style=flat-square&color=informational" alt="License" />
     </a>
@@ -65,6 +69,20 @@
    brew install xcodegen
    xcodegen generate
    open FlashGauge.xcodeproj
+   ```
+
+---
+
+## 快速安装 APK 到 Android 设备（Android 8.0+）
+
+1. **直接下载安装 APK**
+   - 前往 [Android CI Workflow](https://github.com/StarrySkyehk/FlashGauge/actions/workflows/build-apk.yml) 下载最新 `FlashGauge-Android-APK`（内含已签名的 `FlashGauge.apk`），或前往 [Releases](https://github.com/StarrySkyehk/FlashGauge/releases/latest) 下载。
+   - 传至 Android 手机点击安装（允许“安装未知应用”即可），支持通过系统 SAF（存储访问框架）直接测试 **USB-C OTG U 盘、SD 卡与外置 SSD**，并通过 `android.system.Os` (`pread`/`pwrite`/`fdatasync`/`fsync`) 与 `DirectByteBuffer` 测量 UFS / eMMC / 外接盘真实性能。
+2. **本地源码编译 APK（JDK 17+ & Android SDK）**
+   ```bash
+   cd android
+   ./gradlew testDebugUnitTest assembleRelease
+   # 输出位于 android/app/build/outputs/apk/release/app-release.apk
    ```
 
 ---

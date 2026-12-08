@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.FlashGauge" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">#090E17</item>
+        <item name="android:navigationBarColor">#090E17</item>
+    </style>
+</resources>
